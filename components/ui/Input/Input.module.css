@@ -1,0 +1,14 @@
+.field { display: grid; gap: var(--space-2); }
+.label { color: var(--color-ink); font-size: 0.9rem; font-weight: 600; }
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0.7rem 0.85rem;
+}
+.input::placeholder { color: var(--color-muted); }
+.invalid { border-color: #b42318; }
+.error { margin: 0; color: #b42318; font-size: 0.85rem; }
