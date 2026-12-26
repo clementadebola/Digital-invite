@@ -1,38 +1,123 @@
-'use client';
-
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, Heart, Sparkles } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { starterTemplates } from '@/lib/templates';
+import Cloth from '@/components/patterns/Cloth';
+import Brand from '@/components/landing/Brand';
+import DesignStrips from '@/components/landing/DesignStrips';
+import Hero from '@/components/landing/Hero';
+import LiveReply from '@/components/landing/LiveReply';
+import People from '@/components/landing/People';
+import TryColours from '@/components/landing/TryColours';
+import WaysToSend from '@/components/landing/WaysToSend';
+import SmoothScroll from '@/components/ui/SmoothScroll/SmoothScroll';
+import Reveal from '@/components/ui/Reveal/Reveal';
+import { AsoEbiColours, GiftDetails, OrderOfDay } from '@/components/templates/sections';
+import { clothColors, getTemplate, starterTemplates } from '@/lib/templates';
 import styles from './page.module.css';
 
+const alaari = getTemplate('alaari');
+
+const steps = [
+  { title: 'Pick a design', text: `${starterTemplates.length} designs, from plain sealed envelopes to aso-oke and beads. Change the colours to match your day.` },
+  { title: 'Fill in your day', text: 'Names, date, venue, order of the day. The invitation changes in front of you as you type.' },
+  { title: 'Send it', text: 'Add your guests and each one gets a personal link. Open their chat with the message already written, or send by email.' },
+];
+
+const questions = [
+  { q: 'Do my guests need to install anything?', a: 'No. The invitation opens in the browser on any phone. There is no app and no account for guests.' },
+  { q: 'Will it open on a slow connection?', a: 'Yes. The words and the envelope come first, and the artwork is kept small, a few hundred kilobytes at most. If you add a photo of your own, it loads after the invitation is already on screen.' },
+  { q: 'How do guests reply?', a: 'Each guest on your list has a personal link. They tap yes, maybe or no, say how many people are coming, and can leave you a message. They can change their answer from the same link.' },
+  { q: 'Can I put the ceremony and the reception on one invitation?', a: 'Yes. The order of the day holds up to eight entries, so the engagement, the church service and the reception can all sit together.' },
+  { q: 'Can I write in Yoruba, Igbo, Hausa or Twi?', a: 'Yes. You write the words yourself, and the lettering carries tone marks and dotted letters such as ẹ, ọ, ṣ and ụ.' },
+];
+
 export default function LandingPage() {
-  const reduceMotion = useReducedMotion();
-  return <main className={styles.page}>
-    <header className={styles.nav}><Link className={styles.brand} href="/"><span><Sparkles size={16} /></span>invitely<span className={styles.dot}>.</span></Link><nav><Link href="#templates">Explore designs</Link><Link href="#how">How it works</Link></nav><Link className={styles.navCta} href="/dashboard">Open your workspace <ArrowUpRight size={15} /></Link><Link className={styles.mobileCta} href="/dashboard" aria-label="Open your workspace">Create <ArrowUpRight size={15} /></Link></header>
-    <section className={styles.hero}>
-      <div className={styles.orbit} />
-      <div className={styles.heroGrid}>
-        <motion.div className={styles.copy} initial={reduceMotion ? false : 'hidden'} animate="visible" transition={{ staggerChildren: .12 }}>
-          <motion.span className={styles.eyebrow} variants={{ hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0 } }}><Sparkles size={13} /> For every reason to gather</motion.span>
-          <motion.h1 variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}>Make the moment <em>impossible</em> to miss.</motion.h1>
-          <motion.p variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }}>Beautiful invitations for all the big days and little get-togethers. Create a page, share it in a tap, and enjoy the yeses rolling in.</motion.p>
-          <motion.div className={styles.heroActions} variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}><Link href="/dashboard" className={styles.primary}>Find your design <ArrowRight size={16} /></Link><Link href="#templates" className={styles.secondary}>See the collection <span></span></Link></motion.div>
-          <motion.div className={styles.socialProof} variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }}><span className={styles.avatars}><i>A</i><i>M</i><i>J</i><i>+</i></span><span>Made for moments worth sharing</span><Heart size={13} fill="currentColor" /></motion.div>
-        </motion.div>
-        <motion.div className={styles.stage} initial={reduceMotion ? false : { opacity: 0, scale: .94, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .8, delay: .18 }}>
-          <motion.div className={styles.invite} animate={reduceMotion ? undefined : { y: [0, -8, 0], rotate: [-1, 0, -1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}><span className={styles.overline}>TOGETHER WITH THEIR FAMILIES</span><span className={styles.monogram}>A <i>&</i> J</span><strong>Amelia <em>&</em> James</strong><span className={styles.rule} /><p>invite you to celebrate<br />the beginning of forever</p><div className={styles.inviteInfo}><span>JUNE 14, 2026</span><i /><span>THE GLASSHOUSE</span></div><span className={styles.reply}>KINDLY REPLY BY MAY 20</span></motion.div>
-          <motion.div className={styles.rsvp} initial={reduceMotion ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .65 }}><span><Check size={16} /></span><div><b>They said yes!</b><small>Your first RSVP just arrived</small></div><Sparkles size={15} /></motion.div>
-          <div className={styles.floatingDate}><b>14</b><span>JUN<br />2026</span></div>
-        </motion.div>
-      </div>
-      <div className={styles.heroFooter}><span>Thoughtful by design. Effortless to share.</span><a href="#templates">SCROLL TO EXPLORE </a></div>
-    </section>
-    <section className={styles.collection} id="templates"><div className={styles.sectionHead}><div><span className={styles.kicker}>A GOOD PLACE TO BEGIN</span><h2>Made for your kind<br />of moment.</h2></div><div><p>From once-in-a-lifetime days to just-because gatherings, find a design that feels like you.</p><Link href="/dashboard">Explore all designs <ArrowRight size={15} /></Link></div></div>
-      <div className={styles.cards}>{starterTemplates.slice(0, 3).map((template, index) => <motion.div key={template.id} className={styles.card} initial={reduceMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .45, delay: index * .09 }} whileHover={reduceMotion ? undefined : { y: -5 }}><Link href={`/editor?template=${template.id}`}><div className={styles.cardArt} style={{ background: template.gradient }}><span>{template.eventType}</span><small>{template.preview.overline}</small><b>{template.preview.title}</b><i>{template.preview.detail}</i><ArrowUpRight size={17} /></div><div className={styles.cardTitle}><b>{template.title}</b><span>{template.description}</span></div></Link></motion.div>)}</div>
-      <div className={styles.seeAll}><span>Thoughtful designs for every celebration</span><Link href="/dashboard">See all templates <ArrowRight size={15} /></Link></div>
-    </section>
-    <section className={styles.closing} id="how"><span className={styles.kicker}>FROM IDEA TO INVITE</span><h2>Your people are one lovely link away.</h2><p>Choose a design. Make it yours. Send it wherever your people are.</p><Link href="/dashboard">Start creating <ArrowUpRight size={15} /></Link></section>
-    <footer className={styles.footer}><b>invitely<span>.</span></b><span>Make room for a little more together.</span><Link href="/dashboard">Your workspace</Link></footer>
-  </main>;
+  return (
+    <main className={styles.page}>
+      <SmoothScroll />
+      <header className={styles.nav}>
+        <Brand />
+        <nav aria-label="Main"><a href="#designs">Designs</a><a href="#replies">Replies</a><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
+        <Link className={styles.navCta} href="/dashboard">My events</Link>
+      </header>
+
+      <Hero />
+
+      <People />
+
+      <section className={styles.designs} id="designs">
+        <Reveal className={styles.wrap}>
+          <h2>Dressed in cloth, or perfectly plain.</h2>
+          <p className={styles.lede}>Some designs start from a fabric or craft you already know. Others are one clean colour and a wax seal, or open like a short film.</p>
+        </Reveal>
+        <DesignStrips />
+        <p className={styles.all}><Link href="/dashboard#designs">See all {starterTemplates.length} designs</Link></p>
+      </section>
+
+      <TryColours />
+
+      <section className={styles.section} id="replies">
+        <div className={styles.wrap}>
+          <Reveal className={styles.head}>
+            <h2>They tap once. You know how much rice to cook.</h2>
+            <p className={styles.lede}>Reply as Aunty Folake and watch the host’s list on the other side.</p>
+          </Reveal>
+          <LiveReply />
+        </div>
+      </section>
+
+      <section className={styles.details}>
+        <div className={styles.wrap}>
+          <Reveal className={styles.head}>
+            <h2>The things people always call to ask.</h2>
+            <p className={styles.lede}>Put them on the invitation and rest your phone.</p>
+          </Reveal>
+          <div className={styles.trio}>
+            <Reveal className={styles.order}><h3>“What time is it really starting?”</h3><OrderOfDay items={[{ time: '9:00 AM', label: 'Engagement ceremony' }, { time: '12:00 PM', label: 'Church service' }, { time: '3:00 PM', label: 'Reception' }, { time: '7:00 PM', label: 'After party' }]} /></Reveal>
+            <Reveal className={styles.asoEbi} delay={90}><Image src="/people/couple-olive.jpg" alt="A bride and groom in matching olive green aso-oke" width={1200} height={1500} sizes="(max-width: 860px) 90vw, 260px" /><div><h3>“What are we wearing?”</h3><AsoEbiColours asoEbi={{ colors: ['#6f6d2c', '#3d3f1c', '#d8c79a'], note: 'Family in olive aso-oke. Friends, cream with an olive gele or fila.' }} /></div></Reveal>
+            <Reveal className={styles.gift} delay={180}><h3>“Where do I send something?”</h3><GiftDetails gift={{ bank: 'Example Bank', accountNumber: '0000000000', accountName: 'Temitope & Olaoluwa' }} /></Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section} id="send">
+        <div className={styles.wrap}>
+          <Reveal className={styles.head}>
+            <h2>Send it the way your people like it.</h2>
+            <p className={styles.lede}>Design it once. Take it out four ways.</p>
+          </Reveal>
+          <WaysToSend />
+        </div>
+      </section>
+
+      <section className={styles.band}>
+        <Image src="/people/lagos-brass-band.jpg" alt="A brass band in ankara and agbada playing on a Lagos stage" width={2000} height={1333} sizes="100vw" />
+        <Reveal><h2>Weddings, birthdays, concerts, carnivals.</h2></Reveal>
+      </section>
+
+      <section className={styles.section} id="how">
+        <div className={styles.wrap}>
+          <Reveal><h2>Three steps to a full hall.</h2></Reveal>
+          <ol className={styles.steps}>{steps.map((step, index) => <li key={step.title}><Reveal delay={index * 90}><b>{index + 1}</b><h3>{step.title}</h3><p>{step.text}</p></Reveal></li>)}</ol>
+        </div>
+      </section>
+
+      <section className={styles.questions} id="questions">
+        <div className={`${styles.wrap} ${styles.split}`}>
+          <h2>Questions</h2>
+          <div>{questions.map((item) => <details key={item.q} name="questions"><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+        </div>
+      </section>
+
+      <section className={styles.closing}>
+        <Cloth kind="asooke" colors={clothColors('asooke', alaari.config.theme)} scale={1.1} />
+        <div><h2>Somebody’s aunty is waiting for that link.</h2><Link href="/dashboard">Create your invitation</Link></div>
+      </section>
+
+      <footer className={styles.footer}>
+        <Brand />
+        <p>Digital invitations for Nigerian and African celebrations.</p>
+        <nav aria-label="Footer"><a href="#designs">Designs</a><a href="#questions">Questions</a><Link href="/dashboard">My events</Link></nav>
+      </footer>
+    </main>
+  );
 }

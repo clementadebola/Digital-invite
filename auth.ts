@@ -1,6 +1,8 @@
 import NextAuth, { type NextAuthOptions } from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
 import EmailProvider from 'next-auth/providers/email';
+import CredentialsProvider from 'next-auth/providers/credentials';
+import { timingSafeEqual } from 'node:crypto';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import { prisma } from '@/lib/prisma';
 
@@ -29,8 +31,35 @@ if (process.env.RESEND_API_KEY) {
   );
 }
 
+const safeEqual = (a: string, b: string) => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+
+// Demo-only login with a fixed email + password. Never enabled in production.
+if (process.env.DEMO_LOGIN === 'true' && process.env.NODE_ENV !== 'production') {
+  const demoEmail = (process.env.DEMO_EMAIL ?? 'demo@invitely.dev').toLowerCase();
+  const demoPassword = process.env.DEMO_PASSWORD ?? 'demo1234';
+  providers.push(
+    CredentialsProvider({
+      name: 'Demo',
+      credentials: { email: { type: 'email' }, password: { type: 'password' } },
+      async authorize(credentials) {
+        const email = String(credentials?.email ?? '').trim().toLowerCase();
+        const password = String(credentials?.password ?? '');
+        // Evaluate both so timing does not reveal which one was wrong.
+        const okEmail = safeEqual(email, demoEmail);
+        const okPassword = safeEqual(password, demoPassword);
+        if (!okEmail || !okPassword) return null;
+        // No database: the demo user lives only in the JWT.
+        return { id: 'demo-user', email: demoEmail, name: 'Demo User' };
+      },
+    }),
+  );
+}
+
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
+  adapter: process.env.DEMO_LOGIN === 'true' ? undefined : PrismaAdapter(prisma),
   providers,
   // JWT sessions so proxy.ts can check the login without a database call.
   session: { strategy: 'jwt' },

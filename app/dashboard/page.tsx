@@ -1,33 +1,92 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, LayoutGrid, Search, Sparkles } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { starterTemplates } from '@/lib/templates';
+import { Pencil, Plus, Users } from 'lucide-react';
+import { signOut } from 'next-auth/react';
+import Cloth from '@/components/patterns/Cloth';
+import Brand from '@/components/landing/Brand';
+import InviteCard from '@/components/templates/InviteCard';
+import { daysUntil, shortDate } from '@/lib/format';
+import { clothColors, getTemplate, starterTemplates } from '@/lib/templates';
+import type { TemplateConfig } from '@/lib/types';
 import styles from './dashboard.module.css';
 
-const categories = ['All designs', 'Wedding', 'Birthday', 'Baby shower', 'Graduation', 'Corporate', 'Anniversary'];
+type EventRow = {
+  id: string; templateId: string; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'; config: TemplateConfig | null;
+  totals: { invited: number; replied: number; coming: number };
+};
+
+const all = 'All';
+const categories = [all, ...new Set(starterTemplates.map((template) => template.eventType))];
+
+function countdown(date: string): string {
+  const days = daysUntil(date);
+  if (days === null) return 'Date not set';
+  if (days === 0) return 'Today';
+  if (days < 0) return 'Finished';
+  return days === 1 ? 'Tomorrow' : `${days} days to go`;
+}
+
+function Event({ event }: { event: EventRow }) {
+  const template = getTemplate(event.templateId);
+  const config = event.config ?? template.config;
+  const { invited, replied, coming } = event.totals;
+  return <li className={styles.event}>
+    <div className={styles.selvedge}><Cloth kind={template.layout} colors={clothColors(template.layout, config.theme)} scale={0.6} /></div>
+    <div className={styles.name}>
+      <h3>{config.content.hosts || 'Untitled event'}</h3>
+      <p>{template.eventType} · {shortDate(config.content.eventDate)}{config.content.venue ? ` · ${config.content.venue}` : ''}</p>
+      <span data-status={event.status}>{event.status === 'PUBLISHED' ? countdown(config.content.eventDate) : event.status === 'DRAFT' ? 'Draft, not sent yet' : 'Archived'}</span>
+    </div>
+    <div className={styles.coming}><b>{coming}</b><span>coming</span></div>
+    <div className={styles.replies}>
+      <progress max={invited || 1} value={replied} aria-label="Replies received" />
+      <span>{invited ? `${replied} of ${invited} replied` : 'No guests added'}</span>
+    </div>
+    <div className={styles.rowActions}>
+      <Link className={styles.guests} href={`/dashboard/invites/${event.id}/share`}><Users size={17} /> Guests</Link>
+      <Link className={styles.edit} href={`/editor?invite=${event.id}`}><Pencil size={17} /> Edit</Link>
+    </div>
+  </li>;
+}
 
 export default function DashboardPage() {
-  const [category, setCategory] = useState('All designs');
-  const [query, setQuery] = useState('');
-  const reduceMotion = useReducedMotion();
-  const templates = useMemo(() => starterTemplates.filter((item) => {
-    const categoryMatch = category === 'All designs' || item.eventType.toLowerCase() === category.toLowerCase();
-    const queryMatch = `${item.title} ${item.eventType} ${item.description}`.toLowerCase().includes(query.toLowerCase());
-    return categoryMatch && queryMatch;
-  }), [category, query]);
+  const [events, setEvents] = useState<EventRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [category, setCategory] = useState(all);
+  const designs = starterTemplates.filter((template) => category === all || template.eventType === category);
 
-  return <main className={styles.shell}>
-    <aside className={styles.sidebar}><Link href="/" className={styles.brand}><span><Sparkles size={16} /></span>invitely<span className={styles.dot}>.</span></Link><div className={styles.workspace}><span className={styles.workspaceIcon}>i</span><span><b>Your workspace</b><small>Personal account</small></span><ChevronDown size={15} /></div><span className={styles.sideLabel}>CREATE</span><Link href="#library" className={styles.sideLink}><LayoutGrid size={17} /> Template library</Link><div className={styles.sideNote}><span><Check size={14} /></span><p>Your next celebration deserves a page of its own.</p><Link href="#library">Browse designs <ArrowRight size={14} /></Link></div><Link className={styles.backHome} href="/"><ArrowLeft size={15} /> Back to home</Link></aside>
-    <section className={styles.content} id="library"><header className={styles.topbar}><span>Workspace <i>/</i> Template library</span><Link href="/">Visit Invitely <ArrowUpRight size={15} /></Link></header>
-      <div className={styles.pageContent}><motion.div className={styles.welcome} initial={reduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .45 }}><div><span className={styles.kicker}>YOUR CREATIVE SPACE</span><h1>Start with a feeling.</h1><p>Pick a design that fits the day. You can make every detail your own.</p></div><div className={styles.welcomeMark}><span>i</span><Sparkles size={22} /></div></motion.div>
-        <div className={styles.libraryBar}><div><h2>Choose a template</h2><p>{templates.length} designs to get you started</p></div><label className={styles.search}><Search size={16} /><input aria-label="Search templates" placeholder="Search designs" value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>/</kbd></label></div>
-        <div className={styles.filters} aria-label="Filter designs by event type">{categories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={category === item ? styles.filterActive : ''} onClick={() => setCategory(item)}>{item}</button>)}</div>
-        {templates.length ? <motion.div className={styles.grid} layout>{templates.map((template, index) => <motion.article key={template.id} className={styles.card} layout initial={reduceMotion ? false : { opacity: 0, y: 13 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .32, delay: index * .04 }}><Link className={styles.cardLink} href={`/editor?template=${template.id}`}><div className={styles.preview} style={{ background: template.gradient }}><span className={styles.previewType}>{template.eventType}</span><small>{template.preview.overline}</small><strong>{template.preview.title}</strong><i>{template.preview.detail}</i><span className={styles.cardArrow}><ArrowUpRight size={17} /></span><span className={styles.shine} /></div><div className={styles.cardInfo}><div><b>{template.title}</b><span>{template.description}</span></div><span className={styles.useDesign}>Use design <ArrowRight size={13} /></span></div></Link></motion.article>)}</motion.div> : <div className={styles.empty}><Search size={21} /><b>No designs found</b><span>Try another search or event type.</span><button type="button" onClick={() => { setQuery(''); setCategory('All designs'); }}>Clear filters</button></div>}
-        <div className={styles.bottomHint}><span><Sparkles size={14} /> More designs are on the way</span><Link href="/">Explore the homepage <ArrowRight size={14} /></Link></div>
-      </div>
-    </section>
-  </main>;
+  const load = useCallback(() => fetch('/api/invites')
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.statusText))))
+    .then((data: { invites: EventRow[] }) => { setEvents(data.invites); setFailed(false); })
+    .catch(() => setFailed(true)), []);
+  useEffect(() => { load(); }, [load]);
+
+  return <div className={styles.shell}>
+    <header className={styles.topbar}>
+      <Brand />
+      <nav aria-label="Dashboard"><a href="#events">My events</a><a href="#designs">Designs</a></nav>
+      <button type="button" onClick={() => signOut({ callbackUrl: '/' })}>Sign out</button>
+    </header>
+    <main className={styles.main}>
+      <section id="events">
+        <div className={styles.heading}><h1>My events</h1><a className={styles.create} href="#designs"><Plus size={19} /> New invitation</a></div>
+        {failed ? <div className={styles.notice} role="alert"><p><b>Your events did not load.</b> Check your connection, then try again. You can still start a new invitation below.</p><button type="button" onClick={load}>Try again</button></div>
+          : events === null ? <ul className={styles.events} aria-busy="true" aria-label="Loading your events">{[0, 1].map((row) => <li key={row} className={styles.ghost} />)}</ul>
+          : events.length === 0 ? <div className={styles.notice}><p><b>Nothing planned yet.</b> Pick a design below and your first event will show up here, with a live count of who is coming.</p></div>
+          : <ul className={styles.events}>{events.map((event) => <Event key={event.id} event={event} />)}</ul>}
+      </section>
+      <section id="designs" className={styles.designs}>
+        <h2>Start from a design</h2>
+        <div className={styles.filters} role="group" aria-label="Filter designs by occasion">{categories.map((item) => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
+        <ul className={styles.grid}>{designs.map((template) => <li key={template.id}>
+          <Link href={`/editor?template=${template.id}`}>
+            <div className={styles.table}><Cloth kind={template.layout} colors={clothColors(template.layout, template.config.theme)} scale={0.8} /><div className={styles.card} aria-hidden="true"><InviteCard templateId={template.id} config={template.config} /></div></div>
+            <b>{template.title}</b><span>{template.eventType}. {template.description}.</span>
+          </Link>
+        </li>)}</ul>
+      </section>
+    </main>
+  </div>;
 }

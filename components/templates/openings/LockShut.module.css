@@ -1,0 +1,32 @@
+/* --k is one hundredth of the width, held back on short screens. The centre of .lock is the keyhole. */
+.shut { --k: min(1cqw, .56cqh); position: absolute; z-index: 3; inset: 0; overflow: hidden; }
+.shut[data-phase=open] { visibility: hidden; }
+.shut * { animation-play-state: var(--play, running) !important; }
+.shut::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / var(--haze)), transparent 60%); }
+.lock { position: absolute; z-index: 2; top: 41%; left: 50%; width: 0; height: 0; }
+.plate, .hole, .shine { position: absolute !important; translate: -50% -50%; }
+.plate { width: calc(50 * var(--k)); aspect-ratio: 380 / 580; filter: drop-shadow(0 3px 4px rgb(70 35 10 / 36%)); }
+.hole { width: calc(8.4 * var(--k)); }
+.dark, .lit { opacity: 0; }
+.shine { width: calc(80 * var(--k)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 226 150 / 90%), rgb(255 226 150 / 25%) 30%, transparent 65%); opacity: 0; mix-blend-mode: soft-light; }
+
+/* The tip of the key is its right-hand edge, and the point it turns about. Whatever passes the tip has gone into the lock. */
+.key { position: absolute; right: 0; bottom: 0; width: calc(46 * var(--k)); aspect-ratio: 520 / 180; margin: 0 0 calc(-7.96 * var(--k)); transform-origin: 100% 50%; transform: translate(calc(23 * var(--k)), calc(52 * var(--k))) rotate(-4deg); filter: drop-shadow(0 3px 3px rgb(70 35 10 / 34%)); }
+.clip { position: absolute; inset: 0; clip-path: inset(-60% 0 -60% -60%); }
+.shaft { position: absolute !important; inset: 0; transform-origin: 100% 50%; transform: translateX(5.700%); }
+.words { position: absolute; z-index: 2; inset: calc(41% + 70 * var(--k)) 8% auto; display: grid; gap: calc(2.5 * var(--k)); text-align: center; font: 400 max(calc(3.6 * var(--k)), .1px)/1.4 var(--font-body); }
+.words b { font: 400 calc(7 * var(--k))/1.2 var(--font-marcellus), Georgia, serif; }
+
+.shut[data-phase=opening] .words { animation: gone .3s calc(.05s - var(--at, 0s)) ease both; }
+.shut[data-phase=opening] .key { animation: lift .9s calc(.1s - var(--at, 0s)) cubic-bezier(.45, .05, .35, 1) both, twist .6s calc(4s - var(--at, 0s)) cubic-bezier(.6, 0, .3, 1) forwards; }
+.shut[data-phase=opening] .shaft { animation: enter 1.3s calc(1.7s - var(--at, 0s)) cubic-bezier(.5, 0, .4, 1) both, face .6s calc(4s - var(--at, 0s)) cubic-bezier(.6, 0, .3, 1) forwards; }
+.shut[data-phase=opening] .dark { animation: fill 1.1s calc(1.9s - var(--at, 0s)) ease both; }
+.shut[data-phase=opening] .lit { animation: fill .3s calc(4.4s - var(--at, 0s)) ease both; }
+.shut[data-phase=opening] .shine { animation: fill .7s calc(4.4s - var(--at, 0s)) ease both; }
+.shut[data-phase=opening] { animation: gone .6s calc(6.1s - var(--at, 0s)) ease both; animation-play-state: var(--play, running); }
+@keyframes gone { to { opacity: 0; visibility: hidden; } }
+@keyframes fill { to { opacity: 1; } }
+@keyframes lift { 50% { transform: translate(calc(24 * var(--k)), calc(18 * var(--k))) rotate(-98deg); } 100% { transform: translate(calc(2.500 * var(--k)), 0) rotate(-190deg); } }
+@keyframes enter { to { transform: translateX(52%) scaleX(.72); } }
+@keyframes twist { from { transform: translate(calc(2.500 * var(--k)), 0) rotate(-190deg); } to { transform: translate(0, calc(2.600 * var(--k))) rotate(-270deg); } }
+@keyframes face { from { transform: translateX(52%) scaleX(.72); } to { transform: translateX(51%) scale(.72, .5); } }

@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { getUserId } from '@/lib/auth';
 import { getTemplate } from '@/lib/templates';
 import { saveInviteSchema } from '@/lib/validation';
-import { json } from '@/lib/invites';
+import { json, readConfig } from '@/lib/invites';
 
 export async function GET() {
   const userId = await getUserId();
@@ -13,10 +13,24 @@ export async function GET() {
     orderBy: { updatedAt: 'desc' },
     select: {
       id: true, slug: true, templateId: true, eventType: true, status: true, updatedAt: true, content: true,
-      _count: { select: { guests: true } },
+      guests: { select: { rsvp: { select: { response: true, partySize: true } } } },
     },
   });
-  return json({ invites });
+  // Send totals only; the guest rows stay on the server.
+  return json({
+    invites: invites.map(({ guests, content, ...invite }) => {
+      const replies = guests.flatMap((guest) => (guest.rsvp ? [guest.rsvp] : []));
+      return {
+        ...invite,
+        config: readConfig(content),
+        totals: {
+          invited: guests.length,
+          replied: replies.length,
+          coming: replies.reduce((sum, reply) => sum + (reply.response === 'YES' ? reply.partySize : 0), 0),
+        },
+      };
+    }),
+  });
 }
 
 export async function POST(request: Request) {

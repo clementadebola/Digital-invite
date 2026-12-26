@@ -1,0 +1,30 @@
+/* The face keeps its proportions and fills the screen, so the light always sits on the pressed lines. */
+.shut { position: absolute; z-index: 3; inset: 0; overflow: hidden; }
+.shut[data-phase=open] { visibility: hidden; }
+.shut * { animation-play-state: var(--play, running) !important; }
+.board { position: absolute; top: 50%; left: 50%; width: max(100cqw, 46.14cqh); aspect-ratio: 430 / 932; translate: -50% -50%; }
+.flap { position: absolute; inset: 0; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 40%)) drop-shadow(0 10px 14px rgb(0 0 0 / 34%)); }
+.flap > div { position: absolute; inset: 0; }
+.face, .light { position: absolute !important; inset: 0; width: 100%; height: 100%; }
+.light { overflow: visible; }
+.light path { fill: none; stroke: var(--glow); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 45 300; opacity: 0; animation: run 3.4s calc(.2s - var(--at, 0s)) cubic-bezier(.3, .3, .6, 1) both; }
+/* A curl lights as the main stem reaches it. */
+.light path[data-curl=true] { stroke-dasharray: 70 300; animation: curl 1.5s calc(.2s + var(--from) * 1.8s - var(--at, 0s)) cubic-bezier(.3, .3, .5, 1) both; }
+.halo path { stroke-width: 13; stroke-opacity: .13; }
+.glow path { stroke-width: 6; stroke-opacity: .3; }
+.core path { stroke: #fff; stroke-width: 1.7; }
+.sparks circle { fill: #fff; opacity: 0; animation: spark 1.1s calc(.55s + var(--from) * 1.8s - var(--at, 0s)) ease-out both; }
+@keyframes run { 0% { stroke-dashoffset: 45; opacity: 0; } 3% { opacity: 1; } 99% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+@keyframes curl { 0% { stroke-dashoffset: 70; opacity: 0; } 4% { opacity: 1; } 99% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+@keyframes spark { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+
+.seal { position: absolute; width: 0; height: 0; }
+.seal > span { --size: calc(max(100cqw, 46.14cqh) * .23); translate: -50% -50%; }
+/* A band of light crosses the wax */
+.seal > i { position: absolute; z-index: 5; width: calc(max(100cqw, 46.14cqh) * .19); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 75%) 50%, transparent 62%) 130% 0 / 300% 100% no-repeat; opacity: 0; mix-blend-mode: soft-light; }
+.shut[data-phase=opening] .seal > i { animation: sheen 1.1s calc(2.9s - var(--at, 0s)) linear both; }
+.shut[data-phase=opening] .seal { animation: rise .35s calc(4.2s - var(--at, 0s)) ease-out both; }
+.shut[data-phase=opening] { animation: melt .45s calc(4.55s - var(--at, 0s)) ease-out both; animation-play-state: var(--play, running); }
+@keyframes sheen { 0% { background-position: 100% 0; opacity: 1; } 99% { opacity: 1; } 100% { background-position: 0 0; opacity: 0; } }
+@keyframes rise { to { transform: scale(1.06) translateY(-1cqh); filter: drop-shadow(0 14px 14px rgb(0 0 0 / 45%)); } }
+@keyframes melt { to { opacity: 0; filter: blur(14px); visibility: hidden; } }

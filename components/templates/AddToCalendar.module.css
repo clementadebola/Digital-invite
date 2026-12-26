@@ -1,0 +1,13 @@
+.panel { width: min(92vw, 420px); margin: auto auto 20px; padding: 0; border: 0; border-radius: 18px; background: #fff; color: #1b1719; font-family: var(--font-body); text-align: left; }
+.panel::backdrop { background: rgb(15 10 20 / 55%); }
+.panel[open] { animation: up .45s cubic-bezier(.22, .8, .3, 1); }
+.panel[open]::backdrop { animation: dim .45s ease; }
+.panel > div { padding: 10px 22px 14px; }
+.panel header { display: flex; align-items: center; justify-content: space-between; }
+.panel header b { font-size: 1.15rem; font-weight: 600; }
+.panel header button { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; border: 0; background: none; color: inherit; cursor: pointer; }
+.panel a { display: flex; align-items: center; min-height: 54px; border-top: 1px solid #e4dfe2; color: inherit; font-size: 1.05rem; text-decoration: none; }
+.panel a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@keyframes up { from { opacity: 0; transform: translateY(40px); } }
+@keyframes dim { from { opacity: 0; } }
+@media (min-width: 700px) { .panel { margin: auto; } }

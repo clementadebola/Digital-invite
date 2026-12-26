@@ -1,0 +1,6 @@
+/* Each layer is a flat colour, cut out by the picture's edge, with the picture's light and shadow laid over it. */
+.piece { position: relative; display: block; pointer-events: none; }
+.piece i, .ground { position: absolute; inset: 0; display: block; background-image: var(--art); background-size: var(--fit, 100% 100%); background-blend-mode: hard-light; }
+.piece i { background-repeat: var(--repeat, no-repeat); mask: var(--art) 0 0 / var(--fit, 100% 100%) var(--repeat, no-repeat); }
+.ground { background-repeat: repeat; }
+.wall { position: absolute; inset: 0; overflow: hidden; }

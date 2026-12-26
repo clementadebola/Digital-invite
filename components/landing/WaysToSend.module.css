@@ -1,0 +1,14 @@
+.ways { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); align-items: center; gap: clamp(40px, 8vw, 112px); }
+.phone { position: relative; overflow: hidden; border: 9px solid var(--ink); border-radius: 38px; background: var(--ink); box-shadow: 0 24px 60px rgb(42 15 28 / 22%); }
+.phone video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+.phone button { position: absolute; left: 50%; bottom: 26px; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; white-space: nowrap; transform: translateX(-50%); cursor: pointer; }
+.ways ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.ways li { display: flex; gap: 24px; padding: 28px 0; border-top: 1px solid var(--color-border); }
+.ways li:first-child { border-top: 0; }
+.ways li svg { flex: none; margin-top: 3px; color: var(--alaari); }
+.ways li p { max-width: 46ch; margin: 8px 0 0; color: var(--color-muted); font-size: 1.05rem; line-height: 1.6; }
+@media (max-width: 860px) {
+  .ways { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .phone { width: min(290px, 100%); margin-inline: auto; }
+  .ways li { gap: 18px; padding: 22px 0; }
+}

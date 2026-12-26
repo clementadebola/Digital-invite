@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { readConfig } from '@/lib/invites';
 import InvitationExperience from '@/components/templates/InvitationExperience';
+import SmoothScroll from '@/components/ui/SmoothScroll/SmoothScroll';
 import RsvpForm from './RsvpForm';
 
 type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ g?: string }> };
@@ -37,11 +38,8 @@ export default async function PublicInvitePage({ params, searchParams }: PagePro
     : null;
 
   return (
-    <>
-      <InvitationExperience templateId={found.invite.templateId} config={found.config} />
-      {guest ? (
-        <RsvpForm token={guest.token} guestName={guest.name} initial={guest.rsvp ?? undefined} />
-      ) : null}
-    </>
+    <><SmoothScroll /><InvitationExperience templateId={found.invite.templateId} config={found.config} guestName={guest?.name}>
+      {guest ? <RsvpForm token={guest.token} guestName={guest.name} initial={guest.rsvp ?? undefined} /> : null}
+    </InvitationExperience></>
   );
 }

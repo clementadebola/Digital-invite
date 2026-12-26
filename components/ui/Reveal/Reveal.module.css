@@ -1,0 +1,2 @@
+.reveal[data-reveal=waiting] { opacity: 0; transform: translateY(24px); }
+.reveal[data-reveal=in] { transition: opacity .9s var(--rise) var(--delay), transform .9s var(--rise) var(--delay); }

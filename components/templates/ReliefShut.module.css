@@ -1,0 +1,62 @@
+/* The closed face. Its parent must be a size container (container-type: size): everything is in cqw and cqh. */
+.shut { --in-out: cubic-bezier(.6, .02, .25, 1); position: absolute; z-index: 3; inset: 0; perspective: 1400px; }
+.shut[data-phase=open] { visibility: hidden; }
+.seal { position: absolute; z-index: 4; display: grid; place-items: center; --size: min(40cqw, 26cqh); width: var(--size); aspect-ratio: 1; filter: drop-shadow(0 6px 7px rgb(0 0 0 / 42%)); }
+.seal > span { position: absolute !important; inset: 0; }
+.seal b { position: relative; display: flex; align-items: center; color: var(--seal-ink); font: 500 calc(var(--size) * (.34 - .035 * var(--letters)))/1 var(--font-marcellus), serif; text-shadow: 0 1px 0 rgb(255 255 255 / 34%), 0 -1px 1px rgb(0 0 0 / 34%); }
+.seal svg { width: calc(var(--size) * .34); fill: currentColor; filter: drop-shadow(0 1px 0 rgb(255 255 255 / 34%)); }
+.seal small { margin: 0 .06em; font-size: .58em; }
+
+/* Envelope */
+.pocket, .flap { position: absolute; inset: 0; }
+.pocket { filter: drop-shadow(0 -3px 8px rgb(40 20 10 / 40%)); }
+.pocket > div { position: absolute; inset: 0; clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); }
+.pocket > div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 14%)); }
+.flap { transform-origin: 50% 0; filter: drop-shadow(0 7px 9px rgb(40 20 10 / 46%)); }
+.flapFace { position: absolute; inset: 0 0 42%; clip-path: polygon(-1% 0, 101% 0, 101% 2%, 52.5% 96.5%, 51% 99%, 50% 99.6%, 49% 99%, 47.5% 96.5%, -1% 2%); }
+.flapFace::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(255 255 255 / 14%), transparent 40%, rgb(0 0 0 / 10%)); }
+.flap .seal { top: 57%; left: 50%; translate: -50% -58%; }
+
+/* Doors and bead curtain */
+.half { position: absolute; inset: 0 0 0 50%; transform-origin: 100% 50%; }
+.half[data-side=left] { inset: 0 50% 0 0; transform-origin: 0 50%; }
+.half > div { position: absolute; inset: 0; overflow: hidden; }
+.half > div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 8%) 7%, rgb(255 255 255 / 9%) 16%, transparent 40%, rgb(0 0 0 / 16%) 66%, rgb(255 255 255 / 5%) 84%, rgb(0 0 0 / 22%)); }
+.half[data-side=left] > div::after { scale: -1 1; }
+.half .seal { top: 50%; left: 0; translate: -50% -50%; }
+
+/* Gatefold: two panels whose edges curve in to meet, tied with a bow */
+.gate { position: absolute; inset: 0 50% 0 0; filter: drop-shadow(3px 4px 9px rgb(40 0 4 / 50%)); }
+.gate[data-side=right] { inset: 0 0 0 50%; }
+.gate > div { position: absolute; inset: 0; overflow: hidden; border-radius: 0 100% 100% 0 / 0 40% 40% 0; }
+.gate[data-side=right] > div { scale: -1 1; }
+.gate > div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 22%), transparent 30%, rgb(255 255 255 / 8%) 74%, rgb(0 0 0 / 20%)); }
+.panel { position: absolute !important; left: -2cqw; bottom: 0; height: 100cqh; aspect-ratio: 300 / 1180; filter: drop-shadow(0 2px 2px rgb(40 0 4 / 40%)); }
+.tie { position: absolute; inset: 0; }
+.bow { position: absolute !important; top: 50%; left: 0; width: 100%; aspect-ratio: 860 / 440; translate: 0 -34%; filter: drop-shadow(0 5px 4px rgb(40 0 4 / 45%)); }
+.tie .seal { top: 50%; left: 50%; width: min(28cqw, 20cqh); translate: -50% -50%; --size: min(28cqw, 20cqh); }
+
+/* Opening. A video render sets --at (seconds since the tap) and --play: paused to step through it. */
+.shut * { animation-play-state: var(--play, running) !important; }
+.shut[data-phase=opening] .seal { animation: press .42s calc(0s - var(--at, 0s)) ease both; }
+.shut[data-phase=opening] .flap { animation: lift 1.25s calc(.42s - var(--at, 0s)) var(--in-out) both; }
+.shut[data-phase=opening] .pocket { animation: drop 1.3s calc(1.15s - var(--at, 0s)) var(--in-out) both; }
+.shut[data-phase=opening][data-opening=doors] .half { animation: swing 1.9s calc(.42s - var(--at, 0s)) var(--in-out) both; --to: 104deg; }
+.shut[data-phase=opening][data-opening=doors] .half[data-side=left] { --to: -104deg; }
+.shut[data-phase=opening][data-opening=curtain] .half { animation: part 2s calc(.42s - var(--at, 0s)) var(--in-out) both; --by: 108%; --sway: -7deg; }
+.shut[data-phase=opening][data-opening=curtain] .half[data-side=left] { --by: -108%; --sway: 7deg; }
+@keyframes press { 45% { transform: scale(.93); } 100% { transform: none; } }
+@keyframes lift { 60% { opacity: 1; } 100% { opacity: 0; visibility: hidden; transform: rotateX(112deg); } }
+@keyframes drop { to { transform: translateY(104%); visibility: hidden; } }
+@keyframes swing { 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; transform: rotateY(var(--to)); } }
+@keyframes part { 45% { transform: translateX(calc(var(--by) * .4)) skewX(var(--sway)); } 100% { transform: translateX(var(--by)); visibility: hidden; } }
+.shut[data-phase=opening] .tie { animation: loosen .95s calc(.42s - var(--at, 0s)) cubic-bezier(.5, 0, .7, 1) both; }
+.shut[data-phase=opening] .gate { animation: part 1.9s calc(1s - var(--at, 0s)) var(--in-out) both; --by: -112%; --sway: 0deg; }
+.shut[data-phase=opening] .gate[data-side=right] { --by: 112%; }
+@keyframes loosen { 22% { transform: scale(1.05, .95); opacity: 1; } 100% { transform: translateY(44cqw) rotate(9deg) scale(.92); opacity: 0; visibility: hidden; } }
+
+/* Smooth paper: a crisp fold and a soft shadow */
+.shut[data-design=paper] .pocket { filter: none; }
+.shut[data-design=paper] .flap { filter: drop-shadow(0 2px 2px rgb(0 0 0 / 26%)) drop-shadow(0 12px 16px rgb(0 0 0 / 20%)); }
+.shut[data-design=paper] .flapFace { bottom: 43%; clip-path: polygon(-1% 0, 101% 0, 101% 54%, 55% 96%, 52.5% 98.6%, 50% 99.4%, 47.5% 98.6%, 45% 96%, -1% 54%); }
+.shut[data-design=paper] .pocket > div { clip-path: polygon(0 0, 0 28%, 50% 53%, 100% 28%, 100% 0, 100% 100%, 0 100%); }

@@ -1,0 +1,2 @@
+.flood { position: absolute; inset: 0; overflow: hidden; }
+.sheet { position: absolute; inset: 0; container-type: size; isolation: isolate; }

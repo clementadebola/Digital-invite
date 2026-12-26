@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
+export { inviteMessage, occasion } from './share-client';
+
 export function appUrl(): string {
   return (process.env.NEXTAUTH_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 }
@@ -37,8 +39,4 @@ export function whatsappLink(phone: string | null | undefined, message: string):
   const digits = normalizePhone(phone);
   const text = encodeURIComponent(message);
   return digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
-}
-
-export function inviteMessage(hosts: string, title: string, link: string): string {
-  return `You're invited${hosts ? ` by ${hosts}` : ''}${title ? ` — ${title}` : ''}. Open your invitation and RSVP here: ${link}`;
 }

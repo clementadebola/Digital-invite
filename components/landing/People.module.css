@@ -1,0 +1,16 @@
+.people { padding: 112px 0 0; }
+.words { width: min(var(--container), 100% - 56px); margin: 0 auto 56px; }
+.words h2 { max-width: 22ch; }
+.line { display: grid; grid-template-columns: 1fr 1.18fr 1fr; align-items: start; gap: 22px; width: min(1440px, 100% - 56px); margin-inline: auto; }
+.photo img { display: block; width: 100%; height: clamp(420px, 44vw, 640px); object-fit: cover; }
+.photo:nth-child(1) img { object-position: 50% 55%; }
+.photo:nth-child(2) img { height: clamp(480px, 51vw, 740px); object-position: 50% 0; }
+.photo:nth-child(3) img { object-position: 63% 0; }
+@media (max-width: 860px) {
+  .people { padding-top: 76px; }
+  .words { width: calc(100% - 44px); margin-bottom: 36px; }
+  .line { display: flex; gap: 14px; width: 100%; padding: 0 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 22px; scrollbar-width: none; }
+  .line::-webkit-scrollbar { display: none; }
+  .photo { flex: 0 0 74vw; scroll-snap-align: start; }
+  .line .photo img { height: 104vw; }
+}

@@ -1,0 +1,26 @@
+/* Pieces of an invitation. They read --face, --ground, --thread and --on-ground from whatever holds them. */
+/* Stops joined by a thread */
+.order { margin: 0; padding: 0; list-style: none; }
+.order li { position: relative; padding: 0 0 38px 34px; }
+.order li:last-child { padding-bottom: 0; }
+.order li::before { content: ''; position: absolute; left: 0; top: 5px; width: 13px; height: 13px; background: var(--ground, currentColor); transform: rotate(45deg); }
+.order li:not(:last-child)::after { content: ''; position: absolute; left: 6px; top: 30px; bottom: 6px; border-left: 2px solid color-mix(in srgb, var(--ground, currentColor) 55%, transparent); }
+.order time, .order span { display: block; }
+.order time { font-size: 1rem; font-variant-numeric: tabular-nums; opacity: .8; }
+.order span { margin-top: 3px; font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+
+.swatches { display: flex; height: 92px; overflow: hidden; border-radius: 4px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.swatches span { flex: 1; background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 12%) 0 1px, transparent 1px 4px), repeating-linear-gradient(0deg, rgb(0 0 0 / 10%) 0 1px, transparent 1px 4px); }
+.asoEbi p { margin: 14px 0 0; font-size: 1.02rem; line-height: 1.6; }
+
+.gift { text-align: left; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; border-radius: 6px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.gift div { display: grid; gap: 3px; }
+.gift b { font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gift span { font-size: .95rem; }
+.gift button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 999px; background: none; color: inherit; font-weight: 600; font-size: .92rem; cursor: pointer; }
+
+.countdown { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
+.countdown div { display: grid; gap: 2px; }
+.countdown dd { margin: 0; font-size: 2.1rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.countdown dt { font-size: .88rem; opacity: .8; }
+.today { margin: 0; font-size: 1.3rem; font-weight: 600; }

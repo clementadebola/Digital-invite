@@ -1,0 +1,4 @@
+.monogram { position: relative; display: grid; place-items: center; width: var(--size); height: var(--size); }
+.ring { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; outline: calc(var(--size) * .008) solid var(--thread); outline-offset: calc(var(--size) * .018); filter: brightness(1.12);
+  mask: radial-gradient(closest-side, transparent 78%, #000 78.6%), conic-gradient(#000 var(--drawn), transparent var(--drawn)); mask-composite: intersect; }
+.letters { color: var(--names-on-ground, currentColor); font-family: var(--face); font-size: calc(var(--size) * (.52 - .06 * var(--letters))); font-weight: 600; line-height: 1; white-space: nowrap; }

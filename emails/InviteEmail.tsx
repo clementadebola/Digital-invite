@@ -1,4 +1,5 @@
 import { Body, Button, Container, Head, Html, Preview, Section, Text } from '@react-email/components';
+import { occasion } from '@/lib/share-client';
 
 type Props = {
   guestName: string;
@@ -15,7 +16,7 @@ export default function InviteEmail({ guestName, hosts, title, dateLabel, venue,
   return (
     <Html>
       <Head />
-      <Preview>{`${hosts} invited you — ${title}`}</Preview>
+      <Preview>{`You're invited: ${occasion(hosts, title)}`}</Preview>
       <Body style={{ background: '#f7f4ee', fontFamily: 'Georgia, serif', margin: 0, padding: '24px 0' }}>
         <Container style={{ background: '#fff', borderRadius: 12, padding: 32, maxWidth: 480 }}>
           <Text style={{ fontSize: 13, letterSpacing: 2, color: '#777' }}>YOU ARE INVITED</Text>

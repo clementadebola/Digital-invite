@@ -1,0 +1,77 @@
+/* Sequence and timings measured from the reference; see .reanimate/quikrsvp/spec.md */
+.stage { position: relative; isolation: isolate; width: 100%; height: 100%; min-height: 420px; overflow: hidden; container-type: size; background: var(--ground); }
+.backdrop { position: absolute; inset: 0; z-index: -2; }
+.dim { position: absolute; inset: 0; z-index: -1; background: #1c0d14; opacity: .16; }
+.scene { --u: min(1cqw, .56cqh, 4.6px); --in-out: cubic-bezier(.42, 0, .3, 1); --out: cubic-bezier(.25, .4, .35, 1); position: absolute; inset: 0; display: grid; place-items: center; perspective: calc(300 * var(--u)); }
+.scene > * { grid-area: 1 / 1; }
+
+.slide { width: calc(88 * var(--u)); height: calc(66 * var(--u)); transform-style: preserve-3d; }
+.float { width: 100%; height: 100%; transform-style: preserve-3d; animation: float 7s ease-in-out infinite; }
+.envelope { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.front, .back { position: absolute; inset: 0; backface-visibility: hidden; }
+.front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); padding: 0 calc(5 * var(--u)); border-radius: calc(1 * var(--u)); background: linear-gradient(155deg, #fffaf0, #f0e2c8); color: #2a0f1c; box-shadow: 0 calc(4 * var(--u)) calc(9 * var(--u)) rgb(20 5 12 / 42%); }
+.address { max-width: 100%; padding: 0 .15em; font-family: var(--font-imperial), cursive; font-size: calc(min(13, 180 / var(--len)) * var(--u)); line-height: 1.15; white-space: nowrap; animation: write 1.5s .3s ease-in-out both; }
+.front small { font-size: calc(3.2 * var(--u)); }
+.back { transform: rotateY(180deg); filter: drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) rgb(20 5 12 / 32%)); }
+.inside { position: absolute; inset: 0; overflow: hidden; border-radius: calc(1 * var(--u)); }
+.inside::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 34%), transparent 45%); }
+.flap { position: absolute; z-index: 4; top: 0; left: 0; width: 100%; overflow: visible; transform-origin: 50% 0; }
+.flapOuter { fill: #f5e9d2; stroke: #cdb68d; stroke-width: 1.4; }
+.flapLining { opacity: 0; }
+.pocket { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; fill: #f3e6cd; stroke: #cdb68d; stroke-width: 1.2; }
+.pocket .crease { fill: none; stroke: #d9c6a2; }
+.seal { position: absolute; z-index: 5; top: 58.5%; left: 50%; display: grid; place-items: center; width: calc(14 * var(--u)); height: calc(14 * var(--u)); margin-left: calc(-7 * var(--u)); border-radius: 48% 52% 50% 50% / 52% 48% 53% 47%; background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--ground) 72%, #fff), var(--ground) 45%, color-mix(in srgb, var(--ground) 70%, #000)); box-shadow: 0 calc(.8 * var(--u)) calc(1.6 * var(--u)) rgb(0 0 0 / 40%), inset 0 0 0 calc(1.3 * var(--u)) rgb(0 0 0 / 14%); color: var(--thread); font: 700 calc(6.5 * var(--u)) var(--font-ojuju), sans-serif; }
+
+/* The card lies on its side in the pocket, then the full-size copy takes over at the same place. */
+.tucked { position: absolute; z-index: 2; top: 50%; left: 50%; margin: calc(-58.8 * var(--u)) 0 0 calc(-42 * var(--u)); transform: translateY(calc(0 * var(--u))) rotate(90deg) scale(.58); }
+.card { z-index: 6; visibility: hidden; transform: translateY(calc(-4 * var(--u))); box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgb(20 5 12 / 45%); }
+
+.hit { z-index: 8; width: 100%; height: 100%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hit:focus-visible { outline-offset: -8px; outline-color: #fff; }
+.prompt, .action { z-index: 7; align-self: end; margin-bottom: max(18px, 4cqh); }
+.prompt { padding: 13px 24px; border-radius: 999px; background: #fff; color: #2a0f1c; font-size: .95rem; font-weight: 600; box-shadow: 0 8px 24px rgb(20 5 12 / 32%); animation: pulse 2.2s ease-in-out infinite; }
+.action { z-index: 9; display: flex; align-items: center; gap: 10px; visibility: hidden; opacity: 0; }
+.replay { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #fff; color: #2a0f1c; box-shadow: 0 8px 24px rgb(20 5 12 / 32%); cursor: pointer; }
+
+/* Opening */
+.scene[data-phase=opening] .float { animation: none; }
+.scene[data-phase=opening] .envelope { animation: flip 900ms 140ms var(--in-out) both; }
+.scene[data-phase=opening] .address { animation: none; }
+.scene[data-phase=opening] .prompt { animation: fadeOut 220ms 280ms ease both; }
+.scene[data-phase=opening] .seal { animation: fadeOut 300ms 1400ms ease both; }
+.scene[data-phase=opening] .flap { animation: flap 550ms 1650ms cubic-bezier(.3, .2, .4, 1) both; }
+.scene[data-phase=opening] .flapLining { animation: lining 550ms 1650ms cubic-bezier(.3, .2, .4, 1) both; }
+.scene[data-phase=opening] .tucked { animation: rise 720ms 2360ms cubic-bezier(.35, .2, .3, 1) both, vanish 1ms 3520ms linear forwards; }
+.scene[data-phase=opening] .slide { animation: slide 1320ms 3520ms var(--out) both; }
+.scene[data-phase=opening] .card { animation: out 1320ms 3520ms var(--out) both, appear 1ms 3520ms linear both; }
+.scene[data-phase=opening] .action { animation: fadeIn 360ms 4920ms ease both; }
+.dim[data-phase=opening] { animation: dim 1320ms 3520ms ease both; }
+
+/* Open */
+.dim[data-phase=open] { opacity: .46; }
+.scene[data-phase=open] .slide { transform: translate(-63%, 5%); }
+.scene[data-phase=open] .float { animation: none; }
+.scene[data-phase=open] .envelope { transform: rotateY(180deg); }
+.scene[data-phase=open] .flap { z-index: 1; transform: rotateX(180deg); }
+.scene[data-phase=open] .flapLining { opacity: 1; }
+.scene[data-phase=open] :is(.seal, .tucked, .prompt) { visibility: hidden; }
+.scene[data-phase=open] .prompt { animation: none; }
+.scene[data-phase=open] .card, .scene[data-phase=open] .action { visibility: visible; opacity: 1; }
+.scene[data-preset=fade] .card { animation: fadeIn 900ms ease both; }
+.scene[data-preset=float] .card { animation: settle 900ms cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes float { 33% { transform: translateY(-8px) rotate(.3deg); } 66% { transform: translateY(-4px) rotate(-.2deg); } }
+@keyframes pulse { 50% { transform: scale(1.05); } }
+@keyframes write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+@keyframes flip { to { transform: rotateY(180deg); } }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes fadeIn { from { visibility: visible; opacity: 0; } to { visibility: visible; opacity: 1; } }
+@keyframes settle { from { opacity: 0; transform: translateY(24px); } }
+@keyframes flap { 0% { z-index: 4; transform: rotateX(0); } 49.9% { z-index: 4; } 50% { z-index: 1; transform: rotateX(90deg); } 100% { z-index: 1; transform: rotateX(180deg); } }
+@keyframes lining { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes rise { from { transform: translateY(0) rotate(90deg) scale(.58); } to { transform: translateY(calc(-18.6 * var(--u))) rotate(90deg) scale(.58); } }
+@keyframes vanish { to { visibility: hidden; } }
+@keyframes appear { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes out { from { transform: translateY(calc(-18.6 * var(--u))) rotate(90deg) scale(.58); } to { transform: translateY(calc(-4 * var(--u))) rotate(0) scale(1); } }
+@keyframes slide { to { transform: translate(-63%, 5%); } }
+@keyframes dim { to { opacity: .46; } }

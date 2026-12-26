@@ -1,0 +1,31 @@
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100svh; background: var(--alaari-deep); color: #fff; }
+.copy { display: flex; flex-direction: column; justify-content: center; padding: 112px 56px 56px max(28px, calc((100vw - var(--container)) / 2)); animation: rise .9s var(--rise) both; }
+.copy h1 { max-width: 11ch; margin: 0; font-family: var(--font-display); font-size: clamp(2.9rem, 5.5vw, 5.1rem); font-weight: 700; line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
+.copy p { max-width: 31rem; margin: 26px 0 0; font-size: 1.16rem; line-height: 1.6; color: #fbe6ec; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.actions a { display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px; border-radius: 999px; font-weight: 700; text-decoration: none; transition: background .2s ease, color .2s ease; }
+.primary { background: var(--sun); color: var(--ink); }
+.primary:hover { background: #ffcd55; }
+.secondary { border: 1.5px solid rgb(255 255 255 / 60%); }
+.secondary:hover { background: #fff; color: var(--alaari-deep); }
+.try { display: grid; gap: 10px; max-width: 25rem; margin-top: 52px; font-weight: 600; }
+.try input { width: 100%; height: 54px; padding: 0 4px; border: 0; border-bottom: 2px solid var(--sun); border-radius: 0; background: transparent; color: #fff; font-family: var(--font-imperial), cursive; font-size: 2rem; }
+.try input::placeholder { color: rgb(255 255 255 / 62%); }
+.try input:focus-visible { outline: 0; border-color: #fff; box-shadow: 0 2px 0 #fff; }
+
+/* The cloth comes off the loom: one long piece rolls down, then the envelope is laid on it */
+.stage { position: relative; min-height: 640px; animation: unroll 1.2s .1s cubic-bezier(.65, 0, .2, 1) both; }
+.demo { position: absolute; inset: 0; }
+.use { display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; box-shadow: 0 8px 24px rgb(20 5 12 / 32%); }
+@keyframes rise { from { opacity: .02; transform: translateY(24px); } }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .copy { padding: 108px 22px 40px; }
+  .copy h1 { font-size: clamp(2.7rem, 12.5vw, 4.2rem); }
+  .copy p { margin-top: 20px; font-size: 1.08rem; }
+  .actions { margin-top: 28px; }
+  .try { margin-top: 36px; }
+  .stage { height: 86svh; min-height: 540px; max-height: 760px; }
+}

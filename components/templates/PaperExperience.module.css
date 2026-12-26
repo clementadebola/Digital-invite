@@ -1,0 +1,65 @@
+/* One phone-wide sheet. Sizes come from the container so the editor's phone frame works too. */
+.invitation { --out: cubic-bezier(.22, .8, .3, 1); position: relative; container-type: inline-size; width: 100%; max-width: 620px; margin: 0 auto; background: var(--sheet); color: #1b1719; font-family: var(--font-body); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+.invitation :is(h1, h2, p) { margin: 0; }
+.invitation h2 { margin-bottom: 26px; color: var(--names-on-sheet); font-family: var(--face); font-size: clamp(2.3rem, 11cqw, 3.6rem); font-weight: 600; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+
+/* ---- cover */
+.stage { position: relative; container-type: size; height: var(--screen, 100svh); min-height: 480px; overflow: hidden; color: var(--on-wax); }
+.cover { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 7cqw; }
+.top { display: flex; justify-content: space-between; gap: 16px; font-size: clamp(.95rem, 4cqw, 1.15rem); font-weight: 600; line-height: 1.4; }
+.top span + span { white-space: nowrap; }
+.names { margin-top: auto; }
+.names p { font-size: clamp(1rem, 4.6cqw, 1.35rem); }
+.names h1 { margin-top: 1.5cqh; color: var(--names-on-wax); font-family: var(--face); font-size: min(calc(84cqw / var(--widest)), 25cqw, 19cqh); font-weight: 700; line-height: .94; letter-spacing: -.035em; }
+.names h1 span { display: block; padding-bottom: .06em; white-space: nowrap; }
+.names h1 i { font-weight: 400; }
+.base { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; font-size: clamp(1rem, 4.2cqw, 1.2rem); line-height: 1.45; }
+.base p > * { display: block; }
+.action { display: flex; gap: 8px; }
+.action > * { display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid currentColor; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.action a { border-color: var(--names-on-wax); background: var(--names-on-wax); color: var(--wax); }
+
+.hit { position: absolute; z-index: 6; inset: 0; width: 100%; height: 100%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hit:focus-visible { outline-color: var(--on-paper); outline-offset: -8px; }
+.prompt { position: absolute; z-index: 5; right: 7cqw; bottom: 7cqw; left: 7cqw; display: flex; justify-content: space-between; gap: 16px; color: var(--on-paper); font-size: clamp(1rem, 4.2cqw, 1.15rem); }
+.prompt span { margin-left: auto; white-space: nowrap; }
+
+.stage[data-phase=closed] .cover { visibility: hidden; }
+.stage[data-phase=open] .prompt { visibility: hidden; }
+.stage[data-phase=opening] .prompt { animation: leave .3s ease both; }
+.stage[data-phase=opening] :is(.top, .names p, .base) { animation: appear .8s 2.5s var(--out) both; }
+.stage[data-phase=opening] .names h1 span { animation: climb 1s 1.9s var(--out) both; }
+.stage[data-phase=opening] .names h1 span + span { animation-delay: 2.03s; }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
+@keyframes appear { from { opacity: 0; transform: translateY(14px); } }
+@keyframes climb { from { clip-path: inset(0 -20% 100% 0); transform: translateY(70%); } to { clip-path: inset(-20% -20% -20% 0); } }
+
+/* ---- the rest */
+.invitation > section:not(.stage) { position: relative; isolation: isolate; padding: 76px 7cqw; }
+.invitation > section > span:first-child { z-index: -1; }
+.letter { display: grid; gap: 22px; }
+.dear { font-size: 1.15rem; font-weight: 600; }
+.message { color: var(--names-on-sheet); font-family: var(--face); font-size: clamp(1.75rem, 8cqw, 2.7rem); font-weight: 500; line-height: 1.2; letter-spacing: -.012em; text-wrap: pretty; }
+.when { color: var(--on-paper); }
+.month p { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; font-family: var(--face); font-size: clamp(2.3rem, 11cqw, 3.6rem); line-height: 1; letter-spacing: -.02em; }
+.month p b { color: var(--names-on-paper); font-weight: 600; }
+.month > div { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; font-variant-numeric: tabular-nums; text-align: center; }
+.month i { padding-bottom: 8px; font-size: .92rem; font-style: normal; font-weight: 600; }
+.month > div > span { display: grid; place-items: center; width: min(100%, 48px); aspect-ratio: 1; margin: auto; border-radius: 50%; font-size: 1.05rem; }
+.month [data-day] { background: var(--wax); color: var(--on-wax); font-weight: 700; }
+.count { margin: 38px 0 30px; }
+.pill { display: inline-flex; align-items: center; gap: 9px; min-height: 50px; padding: 0 22px; border: 1.5px solid currentColor; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.where h2 { margin-bottom: 14px; }
+.where p { margin-bottom: 28px; font-size: 1.2rem; line-height: 1.55; }
+.plan { padding-top: 0 !important; }
+.plan ol { margin: 0; padding: 0; list-style: none; }
+.plan li { border-top: 1.5px solid color-mix(in srgb, currentColor 22%, transparent); }
+.plan li > * { display: grid; grid-template-columns: 6.2rem 1fr; gap: 12px; align-items: baseline; padding: 18px 0; }
+.plan time { font-variant-numeric: tabular-nums; }
+.plan li span { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.photo { display: block; width: 100%; max-height: 135cqw; object-fit: cover; }
+.note { margin-bottom: 22px !important; font-size: 1.05rem; line-height: 1.6; }
+.reply { color: var(--on-wax); }
+.reply h2 { color: var(--names-on-wax); }
+.reply > div { margin-bottom: 40px; font-size: 1.1rem; line-height: 1.6; }
+.sign { color: var(--names-on-wax); font-family: var(--face); font-size: clamp(2.3rem, 11cqw, 3.6rem); font-weight: 600; line-height: 1.02; letter-spacing: -.02em; }

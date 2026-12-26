@@ -1,10 +1,13 @@
 import { Resend } from 'resend';
 import { prisma } from '@/lib/prisma';
+import { RenderBusyError, renderInvitation } from '@/lib/render';
 import { rateLimit } from '@/lib/rate-limit';
-import { appUrl, publicInviteUrl } from '@/lib/share';
+import { appUrl, occasion, publicInviteUrl } from '@/lib/share';
 import { sendSchema } from '@/lib/validation';
 import { getOwnedInvite, json, readConfig, unauthorized } from '@/lib/invites';
 import InviteEmail from '@/emails/InviteEmail';
+
+export const maxDuration = 300;
 
 export async function POST(request: Request, ctx: RouteContext<'/api/invites/[id]/send'>) {
   const { id } = await ctx.params;
@@ -19,11 +22,23 @@ export async function POST(request: Request, ctx: RouteContext<'/api/invites/[id
 
   const parsed = sendSchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) return json({ error: 'Invalid request' }, 400);
-  const { guestIds, subject, note } = parsed.data;
+  const { guestIds, subject, note, attach } = parsed.data;
 
   const guests = await prisma.guest.findMany({
     where: { inviteId: id, unsubscribed: false, ...(guestIds ? { id: { in: guestIds } } : {}) },
   });
+
+  // Make the attachment before any email goes out, so a failure here sends nothing.
+  let attachments: { filename: string; content: Buffer }[] | undefined;
+  if (attach && guests.length) {
+    try {
+      attachments = [{ filename: `invitation.${attach}`, content: await renderInvitation(invite.templateId, config, attach) }];
+    } catch (error) {
+      if (error instanceof RenderBusyError) return json({ error: error.message }, 429);
+      console.error('Attachment failed', error);
+      return json({ error: 'the attachment could not be made, so no emails were sent' }, 500);
+    }
+  }
 
   const resend = new Resend(process.env.RESEND_API_KEY);
   const from = process.env.AUTH_RESEND_FROM ?? 'Invitely <onboarding@resend.dev>';
@@ -40,7 +55,8 @@ export async function POST(request: Request, ctx: RouteContext<'/api/invites/[id
       const { data, error } = await resend.emails.send({
         from,
         to: guest.email,
-        subject: subject || `${hosts || 'You'} invited you: ${title}`,
+        attachments,
+        subject: subject || `You're invited: ${occasion(hosts, title)}`,
         react: InviteEmail({
           guestName: guest.name,
           hosts,

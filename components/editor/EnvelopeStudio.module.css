@@ -1,0 +1,23 @@
+.studio { display: grid; gap: 16px; min-width: 0; }
+.studio h3 { margin: 8px 0 -4px; font-size: .95rem; font-weight: 600; }
+.tabs { display: flex; gap: 24px; }
+.tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--color-muted); font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+.tabs button[aria-pressed=true] { border-color: var(--ink); color: var(--ink); }
+.hint { margin: 0; color: var(--color-muted); font-size: .95rem; }
+.balls { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 16px 4px; padding: 5px 0; }
+.small { top: 0; left: 0; }
+
+/* The fan turns about a point below the cards. 24 degrees apart, one place per press. */
+.fan { position: relative; height: 330px; overflow: hidden; border-radius: 8px; background: var(--ink); }
+.card { position: absolute; top: 26px; left: 50%; width: 118px; height: 226px; margin-left: -59px; padding: 0; border: 0; border-radius: 7px; background: none; cursor: pointer; transform-origin: 50% 480px; transform: rotate(calc(var(--place) * 24deg)); transition: transform .55s cubic-bezier(.22, .8, .3, 1); }
+.card > span { position: absolute; inset: 0; container-type: size; overflow: hidden; border-radius: inherit; }
+.card[data-far] { visibility: hidden; }
+.card[aria-pressed=true]::after { content: ''; position: absolute; inset: -5px; border: 2px solid #fff; border-radius: 11px; }
+.card:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.dial { position: absolute; top: 270px; left: 50%; width: 472px; aspect-ratio: 1; margin-left: -236px; border-radius: 50%; background: repeating-conic-gradient(from -.25deg, rgb(255 255 255 / 60%) 0 .5deg, transparent 0 4.8deg); mask: radial-gradient(closest-side, transparent 94%, #000 94.3%); transform: rotate(calc(var(--at) * -24deg)); transition: transform .55s cubic-bezier(.22, .8, .3, 1); }
+.turn { display: grid; grid-template-columns: 46px 1fr 46px; gap: 8px; align-items: center; margin-top: 12px; text-align: center; }
+.turn button { display: grid; place-items: center; width: 46px; height: 46px; border: 1.5px solid var(--color-border); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+.turn p { margin: 0; line-height: 1.4; }
+.turn b, .turn span { display: block; }
+.turn span { color: var(--color-muted); font-size: .92rem; }
+@media (prefers-reduced-motion: reduce) { .card, .dial { transition: none; } }

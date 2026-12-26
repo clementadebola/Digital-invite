@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import styles from './RsvpForm.module.css';
 
 type Response = 'YES' | 'NO' | 'MAYBE';
 type Props = { token: string; guestName: string; initial?: { response: Response; partySize: number } };
@@ -18,42 +19,48 @@ export default function RsvpForm({ token, guestName, initial }: Props) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ token, response, partySize, message: message || undefined }),
-    });
-    setState(res.ok ? 'done' : 'error');
+    }).catch(() => null);
+    setState(res?.ok ? 'done' : 'error');
+  }
+
+  if (state === 'done') {
+    return (
+      <div className={styles.done} role="status">
+        <h2>{response === 'YES' ? `See you there, ${guestName}` : response === 'NO' ? 'We will miss you' : 'We will keep a seat in mind'}</h2>
+        <p>Your reply has reached the hosts. You can change it any time from this same link.</p>
+        <button type="button" className={styles.change} onClick={() => setState('idle')}>Change my reply</button>
+      </div>
+    );
   }
 
   return (
-    <section id="rsvp" aria-labelledby="rsvp-title" style={{ maxWidth: 440, margin: '0 auto', padding: '48px 16px 80px', display: 'grid', gap: 12 }}>
-      <h2 id="rsvp-title">Kindly reply, {guestName}</h2>
-      {state === 'done' ? (
-        <p role="status">Thank you! Your reply has been sent. You can change it any time from this link.</p>
-      ) : (
-        <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
-          <fieldset style={{ border: 0, padding: 0, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <legend>Will you attend?</legend>
-            {(['YES', 'MAYBE', 'NO'] as const).map((value) => (
-              <label key={value}>
-                <input type="radio" name="response" checked={response === value} onChange={() => setResponse(value)} />{' '}
-                {value === 'YES' ? 'Joyfully accept' : value === 'NO' ? 'Regretfully decline' : 'Not sure yet'}
-              </label>
-            ))}
-          </fieldset>
-          {response !== 'NO' ? (
-            <label>
-              Guests in your party
-              <input type="number" min={1} max={20} value={partySize} onChange={(e) => setPartySize(Number(e.target.value) || 1)} />
-            </label>
-          ) : null}
-          <label>
-            Message (optional)
-            <textarea maxLength={500} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
+    <form className={styles.form} onSubmit={submit}>
+      <h2>Will you be there, {guestName}?</h2>
+      <fieldset className={styles.choices}>
+        <legend>Pick one</legend>
+        {(['YES', 'MAYBE', 'NO'] as const).map((value) => (
+          <label key={value}>
+            <input type="radio" name="response" checked={response === value} onChange={() => setResponse(value)} />
+            {value === 'YES' ? 'Yes, I am coming' : value === 'NO' ? 'I cannot make it' : 'Not sure yet'}
           </label>
-          <button type="submit" disabled={state === 'saving'}>
-            {state === 'saving' ? 'Sending…' : 'Send reply'}
-          </button>
-          {state === 'error' ? <p role="alert">Something went wrong. Please try again.</p> : null}
-        </form>
-      )}
-    </section>
+        ))}
+      </fieldset>
+      {response !== 'NO' ? (
+        <div className={styles.party}>
+          <span id="party-label">How many of you?</span>
+          <div role="group" aria-labelledby="party-label">
+            <button type="button" aria-label="One fewer" disabled={partySize <= 1} onClick={() => setPartySize(partySize - 1)}>−</button>
+            <output aria-live="polite">{partySize}</output>
+            <button type="button" aria-label="One more" disabled={partySize >= 20} onClick={() => setPartySize(partySize + 1)}>+</button>
+          </div>
+        </div>
+      ) : null}
+      <label className={styles.message}>
+        A word for the hosts (optional)
+        <textarea maxLength={500} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
+      </label>
+      {state === 'error' ? <p role="alert" className={styles.error}>Your reply did not go through. Check your connection and send it again.</p> : null}
+      <button type="submit" className={styles.send} disabled={state === 'saving'}>{state === 'saving' ? 'Sending…' : 'Send my reply'}</button>
+    </form>
   );
 }
